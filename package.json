@@ -16,7 +16,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "cms:check": "tsx scripts/check-google-cms.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
@@ -26,7 +27,8 @@
     "pg": "^8.16.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "zod": "^4.1.5"
+    "zod": "^4.1.5",
+    "googleapis": "^144.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",

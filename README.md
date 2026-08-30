@@ -159,3 +159,59 @@ process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? ""
 ```
 
 This prevents Vercel `postinstall -> prisma generate` from crashing only because `DATABASE_URL` was not injected during dependency installation. Runtime database features still require a real PostgreSQL connection string.
+
+## Google CMS sync (added)
+
+Admin route:
+
+```text
+/admin/google
+```
+
+The page performs a real connection check against the configured spreadsheet and Drive root folder. The **Sinkronkan Sekarang** button calls:
+
+```text
+POST /api/admin/google/sync
+```
+
+Persisted in the current Prisma schema:
+
+- REGIONS
+- AREAS
+- STAYS
+- ROOM_TYPES
+- AMENITIES
+- PROPERTY_AMENITIES
+- DESTINATION_CATEGORIES
+- DESTINATIONS
+- RIDE_ROUTES
+- SEO
+
+Read + validated/staged for the next CMS-model sprint:
+
+- TRIP_ROUTES
+- CONTENT
+- TRENDING
+- FAQ
+- FOOTER
+- LANGUAGES
+
+Google Drive `featured_drive_file_id` values can be served through the authenticated server-side proxy:
+
+```text
+/api/media/google/{fileId}
+```
+
+This lets the Drive asset remain readable by the service account without making the source folder public.
+
+Install dependencies after pulling this revision:
+
+```bash
+npm install
+```
+
+Optional local connectivity check:
+
+```bash
+npm run cms:check
+```
