@@ -1,1 +1,161 @@
-# bebalek
+# Bebalek V2 — Professional Starter
+
+Greenfield Next.js starter for Bebalek: **Stay + Destinasi + Trip + Ride** with Lombok-first information architecture.
+
+## Included in this revision
+
+- Official Bebalek logo (`public/logo-bebalek.png`) rendered with `object-fit: contain` so it is never cropped.
+- Brand palette based on the logo: teal, deep blue, and gold accent.
+- Professional homepage with booking search (location, check-in, check-out, guests).
+- Large Senggigi hero photo immediately below the booking search, plus Mandalika and Sembalun destination photography.
+- 10 locale routes: `id`, `en`, `ar`, `zh`, `ja`, `ko`, `de`, `fr`, `nl`, `es`.
+- Searchable language selector that preserves the current route when switching language.
+- Arabic RTL support.
+- Mobile hamburger/drawer for the public website.
+- Admin login at `/admin/login` and protected dashboard at `/admin/dashboard`.
+- Mobile hamburger for the admin dashboard.
+- Google Sheets + Google Drive CMS environment placeholders.
+- Prisma/Vercel fix: `prisma generate` no longer requires `DATABASE_URL` to exist during install.
+- Node pinned to `22.x` for predictable Vercel builds.
+
+## Local setup
+
+```bash
+cp .env.example .env
+npm install
+npm run db:generate
+docker compose up -d
+npm run db:migrate -- --name init
+npm run db:seed
+npm run dev
+```
+
+Open:
+
+- Public Indonesian: `http://localhost:3000/id`
+- Public English: `http://localhost:3000/en`
+- Admin: `http://localhost:3000/admin/login`
+
+## Vercel environment variables
+
+At minimum, for database-backed features:
+
+```env
+DATABASE_URL="postgresql://..."
+```
+
+Recommended for migrations/tooling:
+
+```env
+DIRECT_URL="postgresql://..."
+```
+
+Admin starter authentication:
+
+```env
+ADMIN_EMAIL="your-admin-email"
+ADMIN_PASSWORD="use-a-strong-unique-password"
+ADMIN_SESSION_SECRET="use-at-least-32-random-characters"
+```
+
+Google CMS:
+
+```env
+GOOGLE_SERVICE_ACCOUNT_EMAIL=""
+GOOGLE_PRIVATE_KEY=""
+GOOGLE_MASTER_SHEET_ID=""
+GOOGLE_DRIVE_ROOT_FOLDER_ID=""
+```
+
+> `ADMIN_PASSWORD` is intentionally an environment-only starter mechanism. Before broad production use, move staff accounts to PostgreSQL with hashed passwords/SSO and role-based access control.
+
+## Data ownership
+
+**PostgreSQL**
+- users / auth
+- room inventory
+- bookings
+- payments
+- trips
+- favorites
+- ride orders
+
+**Google Sheets**
+- regions / areas
+- editorial Stay metadata
+- destination metadata
+- content
+- trending curation
+- SEO
+- FAQ / footer metadata
+
+**Google Drive**
+- Stay photos
+- destination photos
+- editorial media
+- partner/legal documents
+
+Google Sheets is not the transaction database.
+
+## Language system
+
+The public route always starts with a locale:
+
+```text
+/id
+/en
+/ar
+/zh
+/ja
+/ko
+/de
+/fr
+/nl
+/es
+```
+
+The language picker filters by native language name, English name, or locale code and keeps the user on the equivalent current route.
+
+Translations live in:
+
+```text
+src/i18n/config.ts
+src/i18n/messages.ts
+```
+
+The homepage, navigation, booking search, core marketing sections, and language UI are localized. Remaining content modules should use the same dictionary approach as they are implemented.
+
+## Photo credits
+
+Homepage photography is loaded from Unsplash using its image CDN:
+
+- Senggigi — Megaswara Rizqy: https://unsplash.com/photos/an-aerial-view-of-a-beach-with-boats-in-the-water-oQ5_smzfWDk
+- Mandalika — Afif Ramdhasuma: https://unsplash.com/photos/an-aerial-view-of-an-island-in-the-middle-of-the-ocean-VLZWdtcTyNk
+- Sembalun — Johnny Africa: https://unsplash.com/photos/a-view-of-a-valley-with-mountains-in-the-background-OXcjt2e5Z5A
+
+See the Unsplash License for usage terms.
+
+## Important routes
+
+```text
+/{locale}                       Homepage
+/{locale}/stay                  Stay
+/{locale}/destinasi             Destinations
+/{locale}/trip                  Trip
+/{locale}/ride                  Ride
+/{locale}/cerita                Stories
+/{locale}/account/trips         My Trip
+/{locale}/account/bookings      My Bookings
+/admin/login                    Admin login
+/admin/dashboard                Admin dashboard
+```
+
+## Deployment note
+
+`prisma.config.ts` intentionally uses:
+
+```ts
+process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? ""
+```
+
+This prevents Vercel `postinstall -> prisma generate` from crashing only because `DATABASE_URL` was not injected during dependency installation. Runtime database features still require a real PostgreSQL connection string.
