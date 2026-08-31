@@ -235,3 +235,17 @@ USER_SESSION_SECRET="at-least-32-random-characters"
 The account routes `/account/profile`, `/account/bookings`, `/account/trips`, `/account/favorites`, and `/account/settings` require a valid active `CUSTOMER` session and redirect unauthenticated visitors to the localized login route with `return_url`.
 
 The deployed PostgreSQL database must contain the `User` table matching `prisma/schema.prisma`.
+
+## Admin Center — Users & Properties
+
+Admin Center kini memiliki modul database-native untuk:
+
+- `/admin/dashboard` — metrik pengguna, properti, dan booking dari PostgreSQL.
+- `/admin/users` — registrasi pengguna, pencarian/filter, role, status, dan status verifikasi.
+- `/admin/properties` — daftar properti, status, jumlah kamar/booking, edit dan hapus aman.
+- `/admin/properties/new` — admin menambahkan properti langsung ke PostgreSQL.
+- `/admin/properties/[id]/edit` — admin memperbarui properti.
+
+Properti baru default `DRAFT`. Penghapusan ditolak bila properti sudah memiliki booking; gunakan `INACTIVE` untuk menjaga histori data.
+
+Tahap ini tidak mengubah schema Prisma dan belum mengunggah binary image langsung. `featuredImage` menerima URL publik atau route media Google Drive yang valid.

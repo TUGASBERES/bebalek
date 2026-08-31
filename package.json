@@ -18,7 +18,9 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "cms:check": "tsx scripts/check-google-cms.ts",
-    "test:auth": "node --experimental-strip-types --test tests/auth/*.test.mjs"
+    "test:auth": "node --experimental-strip-types --test tests/auth/*.test.mjs",
+    "test:admin": "node --experimental-strip-types --test tests/admin/*.test.mjs",
+    "test": "npm run test:auth && npm run test:admin"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
