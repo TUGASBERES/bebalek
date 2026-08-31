@@ -4,11 +4,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AdminLogoutButton } from "./AdminLogoutButton";
 
-type AdminNavKey = "dashboard" | "users" | "properties" | "google";
+type AdminNavKey = "dashboard" | "users" | "properties" | "rates" | "bookings" | "payments" | "payouts" | "google";
 const items: Array<{ key: AdminNavKey; href: string; label: string }> = [
   { key: "dashboard", href: "/admin/dashboard", label: "Dashboard" },
   { key: "users", href: "/admin/users", label: "Pengguna" },
   { key: "properties", href: "/admin/properties", label: "Properti" },
+  { key: "rates", href: "/admin/rates", label: "Kamar & Harga" },
+  { key: "bookings", href: "/admin/bookings", label: "Booking" },
+  { key: "payments", href: "/admin/payments", label: "Pembayaran" },
+  { key: "payouts", href: "/admin/payouts", label: "Payout Mitra" },
   { key: "google", href: "/admin/google", label: "Google CMS" },
 ];
 

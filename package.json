@@ -20,7 +20,9 @@
     "cms:check": "tsx scripts/check-google-cms.ts",
     "test:auth": "node --experimental-strip-types --test tests/auth/*.test.mjs",
     "test:admin": "node --experimental-strip-types --test tests/admin/*.test.mjs",
-    "test": "npm run test:auth && npm run test:admin"
+    "test": "npm run test:auth && npm run test:admin && npm run test:finance && npm run test:payments",
+    "test:finance": "node --experimental-strip-types --test tests/finance/*.test.mjs",
+    "test:payments": "node --experimental-strip-types --test tests/payments/*.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",

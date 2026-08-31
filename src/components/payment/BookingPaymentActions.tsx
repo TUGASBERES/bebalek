@@ -1,0 +1,12 @@
+"use client";
+import { useState } from "react";
+
+type ManualInfo = { reference: string; amount: number; expiresAt: string; bank: { name: string; accountNumber: string; accountHolder: string } };
+function money(value: number) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(value); }
+export function BookingPaymentActions({ bookingId, status }: { bookingId: string; status: string }) {
+  const [busy,setBusy]=useState<"midtrans"|"manual"|null>(null); const [error,setError]=useState(""); const [manual,setManual]=useState<ManualInfo|null>(null);
+  if (!["VERIFIED","AWAITING_PAYMENT","PAYMENT_EXPIRED"].includes(status)) return null;
+  async function midtrans(){setBusy("midtrans");setError("");try{const r=await fetch("/api/payments/midtrans/snap",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({bookingId})});const p=await r.json().catch(()=>({})) as {error?:string;redirectUrl?:string};if(!r.ok||!p.redirectUrl)throw new Error(p.error||"Pembayaran gagal dibuat.");window.location.href=p.redirectUrl;}catch(e){setError(e instanceof Error?e.message:"Pembayaran gagal dibuat.");setBusy(null);}}
+  async function manualTransfer(){setBusy("manual");setError("");try{const r=await fetch("/api/payments/manual",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({bookingId})});const p=await r.json().catch(()=>({})) as ManualInfo&{error?:string};if(!r.ok)throw new Error(p.error||"Transfer manual gagal disiapkan.");setManual(p);}catch(e){setError(e instanceof Error?e.message:"Transfer manual gagal disiapkan.");}finally{setBusy(null);}}
+  return <div className="booking-payment-actions"><div className="booking-payment-buttons"><button type="button" onClick={midtrans} disabled={!!busy}>{busy==="midtrans"?"Membuka...":"Bayar QRIS / Virtual Account"}</button><button className="payment-secondary" type="button" onClick={manualTransfer} disabled={!!busy}>{busy==="manual"?"Menyiapkan...":"Transfer Bank Manual"}</button></div>{manual&&<div className="manual-payment-box"><strong>{manual.bank.name} · {manual.bank.accountNumber}</strong><span>a.n. {manual.bank.accountHolder}</span><span>Jumlah: {money(manual.amount)}</span><span>Referensi: {manual.reference}</span><small>Setelah transfer, status akan diverifikasi Admin Bebalek. Jangan transfer ke rekening Yayasan.</small></div>}{error&&<small className="form-error">{error}</small>}</div>;
+}

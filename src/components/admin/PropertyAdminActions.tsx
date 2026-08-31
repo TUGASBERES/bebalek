@@ -31,6 +31,7 @@ export function PropertyAdminActions({ id, name, bookingCount }: { id: string; n
 
   return <div className="admin-row-actions">
     <Link className="admin-action-link" href={`/admin/properties/${id}/edit`}>Edit</Link>
+    <Link className="admin-action-link" href={`/admin/properties/${id}/rooms`}>Kamar & Harga</Link>
     <button className="admin-action-danger" type="button" onClick={remove} disabled={deleting}>{deleting ? "Menghapus..." : "Hapus"}</button>
     {error && <small className="admin-action-error">{error}</small>}
   </div>;

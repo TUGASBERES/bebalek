@@ -1,0 +1,80 @@
+-- Bebalek pricing/payment/payout additive upgrade.
+-- Run once against the production PostgreSQL database BEFORE deploying the code that reads these fields.
+-- This repository did not previously ship a Prisma migration history, so this script avoids baselining an existing database.
+
+DO $$ BEGIN
+  CREATE TYPE "RateApprovalStatus" AS ENUM ('DRAFT', 'PENDING_REVIEW', 'APPROVED', 'REJECTED');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+DO $$ BEGIN
+  CREATE TYPE "PayoutStatus" AS ENUM ('PENDING', 'READY', 'PAID', 'HOLD', 'CANCELLED');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "totalRooms" INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "partnerNetRate" DECIMAL(12,2);
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "approvalMarkup" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "retailMarkup" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "rateStatus" "RateApprovalStatus" NOT NULL DEFAULT 'DRAFT';
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "rateSubmittedAt" TIMESTAMP(3);
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "rateApprovedAt" TIMESTAMP(3);
+ALTER TABLE "RoomType" ADD COLUMN IF NOT EXISTS "rateApprovedBy" TEXT;
+
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "partnerNetRate" DECIMAL(12,2);
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "approvalMarkup" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "retailMarkup" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "status" "RateApprovalStatus" NOT NULL DEFAULT 'DRAFT';
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "submittedAt" TIMESTAMP(3);
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "approvedAt" TIMESTAMP(3);
+ALTER TABLE "RoomRate" ADD COLUMN IF NOT EXISTS "approvedBy" TEXT;
+
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "partnerNetAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "approvalMarkupAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "retailMarkupAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "platformFeeRate" DECIMAL(5,2) NOT NULL DEFAULT 10;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "platformFeeAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "grossMargin" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "discountAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "taxRate" DECIMAL(5,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "taxAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "paymentFeeAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "otherCostAmount" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "estimatedNetMargin" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Booking" ADD COLUMN IF NOT EXISTS "partnerPayable" DECIMAL(12,2) NOT NULL DEFAULT 0;
+
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "providerStatus" TEXT;
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "gatewayFee" DECIMAL(12,2) NOT NULL DEFAULT 0;
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "proofImageUrl" TEXT;
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "verifiedAt" TIMESTAMP(3);
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "verifiedBy" TEXT;
+ALTER TABLE "Payment" ADD COLUMN IF NOT EXISTS "expiresAt" TIMESTAMP(3);
+
+CREATE TABLE IF NOT EXISTS "PartnerPayout" (
+  "id" TEXT NOT NULL,
+  "bookingId" TEXT NOT NULL,
+  "propertyId" TEXT NOT NULL,
+  "amount" DECIMAL(12,2) NOT NULL,
+  "status" "PayoutStatus" NOT NULL DEFAULT 'PENDING',
+  "bankName" TEXT,
+  "bankAccountNumber" TEXT,
+  "bankAccountHolder" TEXT,
+  "reference" TEXT,
+  "proofImageUrl" TEXT,
+  "notes" TEXT,
+  "paidAt" TIMESTAMP(3),
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "PartnerPayout_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS "PartnerPayout_bookingId_key" ON "PartnerPayout"("bookingId");
+CREATE INDEX IF NOT EXISTS "PartnerPayout_propertyId_status_idx" ON "PartnerPayout"("propertyId", "status");
+
+DO $$ BEGIN
+  ALTER TABLE "PartnerPayout" ADD CONSTRAINT "PartnerPayout_bookingId_fkey"
+    FOREIGN KEY ("bookingId") REFERENCES "Booking"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+DO $$ BEGIN
+  ALTER TABLE "PartnerPayout" ADD CONSTRAINT "PartnerPayout_propertyId_fkey"
+    FOREIGN KEY ("propertyId") REFERENCES "Property"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;

@@ -248,4 +248,27 @@ Admin Center kini memiliki modul database-native untuk:
 
 Properti baru default `DRAFT`. Penghapusan ditolak bila properti sudah memiliki booking; gunakan `INACTIVE` untuk menjaga histori data.
 
-Tahap ini tidak mengubah schema Prisma dan belum mengunggah binary image langsung. `featuredImage` menerima URL publik atau route media Google Drive yang valid.
+Pada fase Admin Center awal, CRUD properti tidak memerlukan perubahan schema. Fase Pricing/Payment setelahnya menambah schema finance secara aditif melalui `prisma/payment-foundation-upgrade.sql`. Upload binary image langsung masih belum tersedia; `featuredImage` menerima URL publik atau route media Google Drive yang valid.
+
+
+## Pricing, Payments & Partner Payout
+
+Bebalek now supports the finance foundation for the agreed net-rate model:
+
+```text
+Partner Net Rate -> Approval Markup -> Retail Markup -> Public Selling Rate
+```
+
+Example: Rp350.000 partner net + Rp50.000 approval markup + Rp100.000 retail markup = Rp500.000 public rate. The 10% Platform Fee is stored as an internal reporting allocation; it is not a second transfer deducted from the partner's agreed net rate. Tax defaults to 0 and remains a configurable snapshot field until Bebalek's actual tax treatment is finalized.
+
+Admin routes:
+
+- `/admin/rates` — room pricing overview.
+- `/admin/properties/[id]/rooms` — create/edit room types and layered pricing.
+- `/admin/bookings` — booking verification and lifecycle.
+- `/admin/payments` — Midtrans/manual payment monitoring and manual verification.
+- `/admin/payouts` — record manual partner payouts after completed stays.
+
+Customer account bookings can initiate Midtrans Snap sandbox (QRIS/Virtual Account) or manual bank transfer once a booking is ready for payment. Midtrans HTTP notifications are verified server-side and update payment/booking status idempotently.
+
+Before deploying this feature, run `prisma/payment-foundation-upgrade.sql` against the production PostgreSQL database, then add the Midtrans/manual-bank environment variables documented in `.env.example`. See `PAYMENT-FOUNDATION-DEPLOY.md` for the exact deployment order.

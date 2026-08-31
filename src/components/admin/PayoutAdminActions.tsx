@@ -1,0 +1,9 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+export function PayoutAdminActions({ bookingId }: { bookingId: string }) {
+  const router = useRouter(); const [open,setOpen]=useState(false); const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setError(""); const body = Object.fromEntries(new FormData(event.currentTarget).entries()); try { const r=await fetch(`/api/admin/payouts/${bookingId}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); const p=await r.json().catch(()=>({})) as {error?:string}; if(!r.ok) throw new Error(p.error||"Payout gagal dicatat."); setOpen(false); router.refresh(); } catch(e){setError(e instanceof Error?e.message:"Payout gagal dicatat.");} finally{setBusy(false);} }
+  if(!open) return <button className="admin-primary-button admin-small-button" type="button" onClick={()=>setOpen(true)}>Catat Pembayaran</button>;
+  return <form className="payout-inline-form" onSubmit={submit}><input name="bankName" placeholder="Bank" required/><input name="bankAccountNumber" placeholder="No. rekening" required/><input name="bankAccountHolder" placeholder="Nama pemilik" required/><input name="reference" placeholder="No. referensi transfer" required/><input name="proofImageUrl" placeholder="URL bukti (opsional)"/><textarea name="notes" placeholder="Catatan" rows={2}/><div className="admin-form-actions"><button className="admin-primary-button admin-small-button" disabled={busy}>{busy?"Menyimpan...":"Tandai PAID"}</button><button className="admin-secondary-button admin-small-button" type="button" onClick={()=>setOpen(false)}>Batal</button></div>{error&&<small className="admin-action-error">{error}</small>}</form>;
+}

@@ -1,0 +1,45 @@
+BEBALEK PAYMENT FOUNDATION PATCH
+================================
+
+PATCH INI DIASUMSIKAN DITERAPKAN DI ATAS VERSI BEBALEK ADMIN CENTER YANG SUDAH TERPASANG.
+
+URUTAN AMAN DEPLOY:
+
+1. BACKUP database PostgreSQL production.
+2. Jalankan prisma/payment-foundation-upgrade.sql pada database yang sama dengan DATABASE_URL Vercel.
+   - Script bersifat aditif: menambah kolom/table, tidak menghapus/rename data lama.
+3. Tambahkan Environment Variables di Vercel:
+   MIDTRANS_IS_PRODUCTION=false
+   MIDTRANS_SERVER_KEY=<SANDBOX SERVER KEY>
+   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=<SANDBOX CLIENT KEY>
+   MANUAL_TRANSFER_BANK_NAME=<BANK BEBALEK>
+   MANUAL_TRANSFER_ACCOUNT_NUMBER=<NOMOR REKENING BEBALEK>
+   MANUAL_TRANSFER_ACCOUNT_HOLDER=<NAMA PEMILIK REKENING>
+4. Copy seluruh isi patch ini ke root repo TUGASBERES/bebalek dan replace file yang sama.
+5. Commit + push ke main. Vercel akan redeploy.
+6. Setelah deployment READY, set HTTP Notification URL Midtrans Sandbox ke:
+   https://bebalek.vercel.app/api/payments/midtrans/notification
+7. Uji dengan booking TEST dan Midtrans Sandbox. JANGAN ubah MIDTRANS_IS_PRODUCTION=true sebelum merchant live benar-benar siap.
+
+FITUR PATCH:
+- Kamar & Harga: Partner Net Rate + Approval Markup + Retail Markup + Harga Publik.
+- Snapshot margin booking dan Platform Fee 10% untuk pelaporan internal.
+- Admin Booking.
+- Admin Pembayaran.
+- Midtrans Snap sandbox QRIS/Virtual Account.
+- Webhook Midtrans dengan verifikasi signature dan proteksi stale notification.
+- Transfer bank manual fallback.
+- Admin Payout Mitra manual setelah booking COMPLETED.
+
+BELUM TERMASUK:
+- Partner portal/self-service pengajuan harga (butuh ownership Mitra -> Properti).
+- Public search-to-book / pembuatan booking end-to-end.
+- Kalender harga harian UI.
+- Auto-disbursement payout.
+- Penentuan pajak final; tax default 0 dan tidak hard-code 12%.
+- Perbaikan SyncLog Google CMS yang merupakan masalah terpisah.
+
+CATATAN:
+- Jangan masukkan key Midtrans asli ke GitHub.
+- Rekening transfer manual harus rekening operasional Bebalek Anda, bukan rekening Yayasan Subulussalam untuk model usaha yang sudah dipilih.
+- Jika production DB belum menjalankan upgrade SQL, halaman finance baru dapat gagal membaca kolom baru.
