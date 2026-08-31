@@ -29,10 +29,16 @@ export function mapMidtransTransactionStatus(notification: { transaction_status?
 
 export function mergePaymentStatus(current: MidtransPaymentStatus | string, incoming: MidtransPaymentStatus): MidtransPaymentStatus {
   if (current === "REFUNDED") return "REFUNDED";
-  if (incoming === "REFUNDED") return "REFUNDED";
-  if (current === "PARTIALLY_REFUNDED" && incoming !== "REFUNDED") return "PARTIALLY_REFUNDED";
-  if (incoming === "PARTIALLY_REFUNDED") return "PARTIALLY_REFUNDED";
-  if (current === "PAID" && incoming !== "REFUNDED" && incoming !== "PARTIALLY_REFUNDED") return "PAID";
+
+  if (current === "PARTIALLY_REFUNDED") {
+    return incoming === "REFUNDED" ? "REFUNDED" : "PARTIALLY_REFUNDED";
+  }
+
+  if (current === "PAID") {
+    if (incoming === "REFUNDED" || incoming === "PARTIALLY_REFUNDED") return incoming;
+    return "PAID";
+  }
+
   return incoming;
 }
 
