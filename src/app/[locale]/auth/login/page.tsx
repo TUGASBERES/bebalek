@@ -1,6 +1,22 @@
-import { SimplePage } from "@/components/ui/SimplePage";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { safeReturnUrl } from "@/lib/auth/return-url";
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ registered?: string; return_url?: string }>;
+}) {
   const { locale } = await params;
-  return <SimplePage eyebrow="Akun Bebalek" title="Masuk" description="Login akan mempertahankan return_url agar pengguna kembali ke proses yang sedang dikerjakan." locale={locale} />;
+  const query = await searchParams;
+  const returnUrl = safeReturnUrl(query.return_url, locale);
+  return <div className="container auth-page">
+    <section className="auth-card">
+      <p className="eyebrow">Akun Bebalek</p>
+      <h1>Masuk</h1>
+      <p className="auth-copy">Masuk untuk membuka booking, trip tersimpan, favorit, dan profil Anda.</p>
+      <LoginForm locale={locale} returnUrl={returnUrl} registered={query.registered === "1"} />
+    </section>
+  </div>;
 }

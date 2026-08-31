@@ -7,8 +7,9 @@ import { usePathname } from "next/navigation";
 import { LanguageSelector } from "./LanguageSelector";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
-export function MobileMenu({ locale }: { locale: Locale }) {
+export function MobileMenu({ locale, authenticated = false }: { locale: Locale; authenticated?: boolean }) {
   const [open,setOpen] = useState(false);
   const pathname = usePathname();
   const t = getMessages(locale).nav;
@@ -44,8 +45,13 @@ export function MobileMenu({ locale }: { locale: Locale }) {
         <LanguageSelector locale={locale} />
         <div className="drawer-section">Account</div>
         <div className="drawer-auth-actions">
-          <Link className="secondary-link" href={`/${locale}/auth/login`}>{t.login}</Link>
-          <Link className="button-link" href={`/${locale}/auth/register`}>{t.register}</Link>
+          {authenticated ? <>
+            <Link className="secondary-link" href={`/${locale}/account/profile`}>Akun</Link>
+            <LogoutButton locale={locale} className="button-link mobile-logout" />
+          </> : <>
+            <Link className="secondary-link" href={`/${locale}/auth/login`}>{t.login}</Link>
+            <Link className="button-link" href={`/${locale}/auth/register`}>{t.register}</Link>
+          </>}
         </div>
       </aside>
     </div>}

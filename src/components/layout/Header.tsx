@@ -4,9 +4,12 @@ import { MobileMenu } from "./MobileMenu";
 import { LanguageSelector } from "./LanguageSelector";
 import type { Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { getUserSession } from "@/lib/auth/server-session";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 
-export function Header({ locale }: { locale: Locale }) {
+export async function Header({ locale }: { locale: Locale }) {
   const t = getMessages(locale).nav;
+  const session = await getUserSession();
   const links = [[t.stay,"stay"],[t.destinations,"destinasi"],[t.trip,"trip"],[t.ride,"ride"],[t.stories,"cerita"]] as const;
   return (
     <header className="site-header">
@@ -21,10 +24,15 @@ export function Header({ locale }: { locale: Locale }) {
           <Link href={`/${locale}/account/trips`}>{t.myTrip}</Link>
           <Link href={`/${locale}/account/bookings`}>{t.bookings}</Link>
           <LanguageSelector locale={locale} compact />
-          <Link href={`/${locale}/auth/login`}>{t.login}</Link>
-          <Link href={`/${locale}/auth/register`} className="button-link">{t.register}</Link>
+          {session ? <>
+            <Link href={`/${locale}/account/profile`}>Akun</Link>
+            <LogoutButton locale={locale} className="header-logout" />
+          </> : <>
+            <Link href={`/${locale}/auth/login`}>{t.login}</Link>
+            <Link href={`/${locale}/auth/register`} className="button-link">{t.register}</Link>
+          </>}
         </div>
-        <MobileMenu locale={locale} />
+        <MobileMenu locale={locale} authenticated={Boolean(session)} />
       </div>
     </header>
   );

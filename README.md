@@ -215,3 +215,23 @@ Optional local connectivity check:
 ```bash
 npm run cms:check
 ```
+
+
+## Customer authentication
+
+Customer registration and login are available at:
+
+```text
+/{locale}/auth/register
+/{locale}/auth/login
+```
+
+Customer accounts are persisted in PostgreSQL using the existing Prisma `User` model. Passwords are stored as salted scrypt hashes. Browser sessions use the signed, HTTP-only `bebalek_user` cookie. Add a separate production secret in Vercel:
+
+```env
+USER_SESSION_SECRET="at-least-32-random-characters"
+```
+
+The account routes `/account/profile`, `/account/bookings`, `/account/trips`, `/account/favorites`, and `/account/settings` require a valid active `CUSTOMER` session and redirect unauthenticated visitors to the localized login route with `return_url`.
+
+The deployed PostgreSQL database must contain the `User` table matching `prisma/schema.prisma`.

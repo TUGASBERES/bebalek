@@ -17,7 +17,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
-    "cms:check": "tsx scripts/check-google-cms.ts"
+    "cms:check": "tsx scripts/check-google-cms.ts",
+    "test:auth": "node --experimental-strip-types --test tests/auth/*.test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
